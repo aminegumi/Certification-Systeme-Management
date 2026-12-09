@@ -11,5 +11,8 @@ PHP application for managing academic certification and related school administr
 ## Development
 Review composer.json, connection/configuration files and the database schema before attempting a local setup. Installation has not been independently verified.
 
+## Demo data
+The repository owner confirms that the two school CSV examples contain fictional names and grades, not real student records. Use synthetic data for future demonstrations.
+
 ## Release checklist
-Review existing CSV files for personal data before public sharing, replace real records with synthetic data, audit authentication and SQL access, externalize configuration and document the database setup. Do not claim production readiness.
+Audit authentication and SQL access, externalize database configuration and document the database setup. The synthetic CSV confirmation does not constitute a full security or privacy audit. Do not claim production readiness.
