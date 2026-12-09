@@ -17,3 +17,7 @@ php tests/auth_contract.php
 ```
 
 The test creates temporary tables and synthetic accounts only. It checks valid and invalid credentials, injection rejection, fixed role lookup and exclusion of password hashes from the admin result. The GitHub Actions workflow runs syntax checks and the test against MySQL 8.4. No full web application or Composer dependency audit is claimed.
+
+## Verified revision
+
+Eight authentication checks and six PHP syntax checks passed on MySQL 8.4. [CI evidence](https://github.com/aminegumi/academic-certification-platform/actions/runs/48357401885) · [Merged PR #2](https://github.com/aminegumi/academic-certification-platform/pull/2).
