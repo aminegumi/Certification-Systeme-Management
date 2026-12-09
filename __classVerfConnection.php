@@ -1,72 +1,28 @@
 <?php
-  class Connexion {
-    
-    private $valid;
-    private $err_email="";
-    private $err_pass="";
+require_once __DIR__ . '/newconnection.php';
+require_once __DIR__ . '/auth_lookup.php';
 
+class Connexion {
     public function verification_connexion($email, $password) {
-        
-        include("newconnection.php");
-        $connection = new connection();
-        $connection->selectDatabase('courserax');
-        
-        $this->valid = (boolean) true;
-
-        if(empty($email)){
-            $this->valid=false;
-            $this->err_email="Veillez renseigner ce chmap!!";
+        if (!is_string($email) || !is_string($password) || strlen($email)>254 ||
+            strlen($password)>256 || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password==='') {
+            return ['Invalid credentials', ''];
         }
-        if(empty($password)){
-            $this->valid=false;
-            $this->err_pass="Veillez renseigner ce chmap!!";
+        try {
+            $connection = new connection();
+            $connection->selectDatabase('courserax');
+            $user = verifyAdminAccount($connection->conn, $email, $password);
+            if (!$user) return ['Invalid credentials', ''];
+            $_SESSION = [];
+            session_regenerate_id(true);
+            $_SESSION['idadmin'] = $user['id_admin'];
+            $_SESSION['email'] = $user['emailAdmin'];
+            $_SESSION['prenom'] = $user['firstnameAdmin'];
+            $_SESSION['nom'] = $user['lastnameAdmin'];
+            header('Location: AdminIterface.php');
+            exit();
+        } catch (RuntimeException $e) {
+            return ['Local demo unavailable', ''];
         }
-        if($this->valid) {
-            $req = "SELECT passwordAdmin FROM `admin` WHERE emailAdmin = '$email' ";
-            $result = mysqli_query($connection->conn , $req);
-            if(mysqli_num_rows($result) > 0){
-                $user = mysqli_fetch_assoc($result);
-            }
-            if(isset($user['passwordAdmin'])){
-                if ($password != $user['passwordAdmin']) {
-                    $this->valid = false;
-                    $this->err_email="Le mot de passe est incorect ";
-
-                }
-            }else{
-                $this->valid = false;
-                $this->err_email="Le mot de passe ou le email est incorect";
-            }
-        }
-        if($this->valid){
-            $req = "SELECT * FROM `admin` WHERE emailAdmin='$email' ";
-            $result = mysqli_query($connection->conn,$req);
-            if(mysqli_num_rows($result) > 0){
-                $user = mysqli_fetch_assoc($result);
-            }
-            if(isset($user['passwordAdmin'])){
-                
-                $_SESSION['idadmin'] = $user['id_admin'];
-                $_SESSION['email'] = $user['emailAdmin'];
-                $_SESSION['prenom'] = $user['firstnameAdmin'];
-                $_SESSION['nom'] = $user['lastnameAdmin'];
-                header('Location: AdminIterface.php');
-                exit();
-
-            } else{
-                $this->valid = false;
-                $this->err_email="Le mot de passe ou le email est incorect";
-            }
-        }   
-        
-        return [$this->err_email,$this->err_pass]; 
-
-        
-
     }
-
-
-    
-  }
-
-?>
+}

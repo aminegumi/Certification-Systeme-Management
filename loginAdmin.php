@@ -7,10 +7,9 @@ $connexion = new Connexion;
 //     exit();
 // }
 if(!empty($_POST)){
-    extract($_POST);
     if(isset($_POST['submitConnection'])){
-        $emailValue=$_POST['AdminLoginMail'];
-        $passwordValue=$_POST['AdminPassLogin'];
+        $emailValue=$_POST['AdminLoginMail'] ?? '';
+        $passwordValue=$_POST['AdminPassLogin'] ?? '';
         [$error_email,$error_password] = $connexion->verification_connexion($emailValue,$passwordValue);
         // if(null == [$error_email,$error_paswword]){
         //     header("Location : interfaceAdmin.php");
